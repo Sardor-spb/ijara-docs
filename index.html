@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ijara — Генератор Договоров</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0a0a0f;--surface:#111118;--border:#1e1e2e;--accent:#c9a96e;--accent2:#e8c98a;--text:#e8e8f0;--muted:#6b6b80}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex}
+.sidebar{width:360px;min-width:360px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100vh;overflow-y:auto;position:sticky;top:0}
+.header{padding:20px;border-bottom:1px solid var(--border)}
+.logo{font-size:22px;font-weight:700;color:var(--accent);letter-spacing:1px}
+.logo-sub{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+.tabs{display:flex;flex-direction:column;gap:4px;padding:12px 16px;border-bottom:1px solid var(--border)}
+.tab{padding:9px 12px;border-radius:7px;cursor:pointer;font-size:13px;font-weight:500;color:var(--muted);transition:all .2s;border:1px solid transparent;display:flex;align-items:center;gap:8px}
+.tab:hover{background:var(--border);color:var(--text)}
+.tab.active{background:rgba(201,169,110,.1);border-color:var(--accent);color:var(--accent)}
+.form{padding:16px;flex:1;display:flex;flex-direction:column;gap:0}
+.section{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);padding:14px 0 7px;font-weight:600}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px}
+.field input,.field select{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:8px 10px;color:var(--text);font-size:13px;outline:none;font-family:inherit;transition:border-color .2s}
+.field input:focus,.field select:focus{border-color:var(--accent)}
+.field select option{background:#111}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{margin:12px 16px 16px;padding:13px;background:var(--accent);color:#0a0a0f;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .2s}
+.btn:hover{background:var(--accent2);transform:translateY(-1px)}
+.preview{flex:1;background:#e8e8e0;display:flex;flex-direction:column;align-items:center;padding:32px 24px;overflow-y:auto}
+.toolbar{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:780px;margin-bottom:16px}
+.toolbar span{font-size:12px;color:#555;font-weight:600;letter-spacing:.5px}
+.dl-btn{padding:8px 18px;background:#1a1a2e;color:#c9a96e;border:none;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+.doc{width:100%;max-width:780px;background:white;box-shadow:0 4px 30px rgba(0,0,0,.12);border-radius:4px;padding:55px 65px;font-family:'Times New Roman',serif;font-size:13px;line-height:1.7;color:#1a1a1a}
+.doc h1{text-align:center;font-size:15px;font-weight:bold;margin-bottom:4px;letter-spacing:1px}
+.doc .sub{text-align:center;font-size:11px;color:#555;margin-bottom:3px}
+.doc .date{text-align:center;margin-bottom:20px;font-size:12px}
+.doc .parties{margin-bottom:14px;border-left:3px solid #c9a96e;padding:10px 12px;background:#fafaf8;border-radius:0 4px 4px 0}
+.doc h2{font-size:12px;font-weight:bold;margin:16px 0 7px;text-transform:uppercase;border-bottom:1px solid #e0e0e0;padding-bottom:3px;letter-spacing:.5px}
+.doc p{margin-bottom:5px}
+.signs{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:36px;border-top:1px solid #ccc;padding-top:18px}
+.sign-col{font-size:12px}
+.sign-col strong{display:block;margin-bottom:7px}
+.sign-line{border-bottom:1px solid #333;margin:22px 0 3px}
+.sign-label{font-size:10px;color:#888}
+.empty{text-align:center;padding:50px 16px;color:#999}
+.empty .ico{font-size:44px;margin-bottom:10px}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="header"><div class="logo">🏠 IJARA</div><div class="logo-sub">Document Generator</div></div>
+  <div class="tabs">
+    <div class="tab active" onclick="sw('arenda')">📄 Договор аренды</div>
+    <div class="tab" onclick="sw('komis')">💰 Акт комиссии</div>
+    <div class="tab" onclick="sw('zalog')">📝 Расписка о залоге</div>
+  </div>
+  <div class="form" id="f-arenda">
+    <div class="section">👤 Арендатор</div>
+    <div class="field"><label>ФИО *</label><input id="t_name" placeholder="Иванов Иван Иванович" oninput="upd()"></div>
+    <div class="row">
+      <div class="field"><label>Паспорт</label><input id="t_pass" placeholder="AD 1234567" oninput="upd()"></div>
+      <div class="field"><label>Телефон</label><input id="t_tel" placeholder="+998901234567" oninput="upd()"></div>
+    </div>
+    <div class="section">🏢 Арендодатель</div>
+    <div class="field"><label>ФИО *</label><input id="l_name" placeholder="Петров Пётр Петрович" oninput="upd()"></div>
+    <div class="row">
+      <div class="field"><label>Паспорт</label><input id="l_pass" placeholder="AA 9876543" oninput="upd()"></div>
+      <div class="field"><label>Телефон</label><input id="l_tel" placeholder="+998901234567" oninput="upd()"></div>
+    </div>
+    <div class="section">🏠 Объект</div>
+    <div class="field"><label>Адрес *</label><input id="addr" placeholder="г. Ташкент, Юнусабадский р-н, ул. Амира Темура, д.7, кв.14" oninput="upd()"></div>
+    <div class="row">
+      <div class="field"><label>Тип</label><select id="apt" onchange="upd()"><option>1-комнатная</option><option>2-комнатная</option><option>3-комнатная</option><option>4-комнатная</option><option>Студия</option></select></div>
+      <div class="field"><label>Состояние</label><select id="cond" onchange="upd()"><option>С мебелью и техникой</option><option>С мебелью</option><option>Без мебели</option></select></div>
+    </div>
+    <div class="section">💵 Финансы</div>
+    <div class="row">
+      <div class="field"><label>Аренда (USD) *</label><input id="rent" placeholder="800" oninput="upd()"></div>
+      <div class="field"><label>Залог (USD)</label><input id="dep" placeholder="800" oninput="upd()"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>День оплаты</label><input id="payd" placeholder="5" oninput="upd()"></div>
+      <div class="field"><label>Срок (мес)</label><input id="dur" placeholder="12" oninput="upd()"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Дата начала</label><input id="dstart" type="date" oninput="upd()"></div>
+      <div class="field"><label>Агент</label><input id="agt" placeholder="Aziz" oninput="upd()"></div>
+    </div>
+  </div>
+  <div class="form" id="f-komis" style="display:none">
+    <div class="section">💰 Акт комиссии</div>
+    <div class="field"><label>Агент</label><input id="k_agt" placeholder="Азиз Каримов" oninput="upd()"></div>
+    <div class="field"><label>Арендатор</label><input id="k_ten" placeholder="Иванов Иван" oninput="upd()"></div>
+    <div class="field"><label>Адрес объекта</label><input id="k_addr" placeholder="г. Ташкент..." oninput="upd()"></div>
+    <div class="row">
+      <div class="field"><label>Аренда (USD)</label><input id="k_rent" placeholder="800" oninput="upd()"></div>
+      <div class="field"><label>% комиссии</label><input id="k_pct" placeholder="50" oninput="upd()"></div>
+    </div>
+    <div class="field"><label>Дата</label><input id="k_date" type="date" oninput="upd()"></div>
+  </div>
+  <div class="form" id="f-zalog" style="display:none">
+    <div class="section">📝 Расписка</div>
+    <div class="field"><label>Арендодатель (получатель)</label><input id="z_land" placeholder="Петров Пётр" oninput="upd()"></div>
+    <div class="field"><label>Арендатор (плательщик)</label><input id="z_ten" placeholder="Иванов Иван" oninput="upd()"></div>
+    <div class="field"><label>Сумма залога (USD)</label><input id="z_amt" placeholder="800" oninput="upd()"></div>
+    <div class="field"><label>Адрес объекта</label><input id="z_addr" placeholder="г. Ташкент..." oninput="upd()"></div>
+    <div class="field"><label>Дата</label><input id="z_date" type="date" oninput="upd()"></div>
+  </div>
+  <button class="btn" onclick="print_doc()">⬇️ Скачать PDF</button>
+</div>
+<div class="preview">
+  <div class="toolbar"><span>ПРЕДПРОСМОТР</span><button class="dl-btn" onclick="print_doc()">⬇️ PDF</button></div>
+  <div class="doc" id="doc"><div class="empty"><div class="ico">📄</div><p>Заполните форму слева</p></div></div>
+</div>
+<script>
+let cur='arenda';
+function sw(t){
+  cur=t;
+  document.querySelectorAll('.tab').forEach((el,i)=>{el.classList.toggle('active',['arenda','komis','zalog'][i]===t)});
+  ['arenda','komis','zalog'].forEach(x=>{const e=document.getElementById('f-'+x);if(e)e.style.display=x===t?'flex':'none'});
+  upd();
+}
+function g(id){const e=document.getElementById(id);return e?e.value.trim():'';}
+function fd(s){if(!s)return new Date().toLocaleDateString('ru-RU');return new Date(s).toLocaleDateString('ru-RU');}
+function addm(s,m){if(!s)return'';const d=new Date(s);d.setMonth(d.getMonth()+parseInt(m||12));return d.toLocaleDateString('ru-RU');}
+function upd(){
+  const doc=document.getElementById('doc');
+  const today=new Date().toLocaleDateString('ru-RU');
+  if(cur==='arenda'){
+    const tn=g('t_name')||'___________________';
+    const tp=g('t_pass')||'___________';
+    const tt=g('t_tel')||'___________';
+    const ln=g('l_name')||'___________________';
+    const lp=g('l_pass')||'___________';
+    const lt=g('l_tel')||'___________';
+    const addr=g('addr')||'___________________';
+    const apt=g('apt')||'1-комнатная';
+    const cond=g('cond')||'С мебелью и техникой';
+    const rent=g('rent')||'___';
+    const dep=g('dep')||rent;
+    const payd=g('payd')||'5';
+    const dur=g('dur')||'12';
+    const ds=g('dstart');
+    const de=addm(ds,dur);
+    const agt=g('agt')||'___________';
+    doc.innerHTML=`<h1>ДОГОВОР АРЕНДЫ</h1><div class="sub">Жилого помещения</div><div class="date">г. Ташкент, ${today}</div>
+<div class="parties"><p><strong>АРЕНДОДАТЕЛЬ:</strong> ${ln}, паспорт ${lp}, тел. ${lt}</p><p style="margin-top:7px"><strong>АРЕНДАТОР:</strong> ${tn}, паспорт ${tp}, тел. ${tt}</p><p style="margin-top:7px"><strong>АГЕНТ:</strong> ИП BOTIROV SARDORBEK BOTIR OGLI, ИНН 304 844 754, агент ${agt}</p></div>
+<p>Заключили настоящий договор о нижеследующем:</p>
+<h2>1. Предмет договора</h2>
+<p>1.1. Арендодатель передаёт Арендатору во временное пользование: <strong>${addr}</strong>, ${apt}, состояние: ${cond}.</p>
+<p>1.2. Срок аренды: с ${fd(ds)} по ${de||'___________'}.</p>
+<h2>2. Арендная плата</h2>
+<p>2.1. Ежемесячная арендная плата: <strong>${rent} USD</strong>.</p>
+<p>2.2. Оплата вносится не позднее ${payd}-го числа каждого месяца.</p>
+<p>2.3. Залог (страховой депозит): <strong>${dep} USD</strong>. При досрочном расторжении по вине Арендатора — не возвращается. При нарушении условий Арендодателем — возвращается в двойном размере.</p>
+<h2>3. Права и обязанности</h2>
+<p>3.1. Арендатор обязуется: своевременно вносить арендную плату; содержать помещение в надлежащем состоянии; не сдавать в субаренду без письменного согласия.</p>
+<p>3.2. Арендодатель обязуется обеспечить беспрепятственное пользование помещением.</p>
+<h2>4. Расторжение</h2>
+<p>4.1. Договор расторгается по соглашению сторон с уведомлением за 30 дней.</p>
+<h2>5. Подписи</h2>
+<div class="signs"><div class="sign-col"><strong>АРЕНДОДАТЕЛЬ:</strong><p>${ln}</p><p>Тел: ${lt}</p><p>Паспорт: ${lp}</p><div class="sign-line"></div><div class="sign-label">подпись / имзо</div></div><div class="sign-col"><strong>АРЕНДАТОР:</strong><p>${tn}</p><p>Тел: ${tt}</p><p>Паспорт: ${tp}</p><div class="sign-line"></div><div class="sign-label">подпись / имзо</div></div></div>`;
+  } else if(cur==='komis'){
+    const agt=g('k_agt')||'___________';
+    const ten=g('k_ten')||'___________';
+    const addr=g('k_addr')||'___________';
+    const rent=g('k_rent')||'___';
+    const pct=g('k_pct')||'50';
+    const com=rent?Math.round(parseInt(rent)*parseInt(pct)/100):'___';
+    const dt=fd(g('k_date'));
+    doc.innerHTML=`<h1>АКТ ПОЛУЧЕНИЯ КОМИССИИ</h1><div class="date">г. Ташкент, ${dt}</div>
+<p style="margin:16px 0">Настоящий акт составлен о том, что агент <strong>${agt}</strong> получил комиссионное вознаграждение за риэлторские услуги по аренде.</p>
+<h2>Детали сделки</h2>
+<p><strong>Агент:</strong> ${agt}</p><p><strong>Арендатор:</strong> ${ten}</p><p><strong>Объект:</strong> ${addr}</p>
+<p><strong>Арендная плата:</strong> ${rent} USD</p><p><strong>Процент комиссии:</strong> ${pct}%</p>
+<p><strong>Сумма комиссии:</strong> <span style="font-size:15px;font-weight:bold">${com} USD</span></p>
+<div class="signs"><div class="sign-col"><strong>АГЕНТ:</strong><p>${agt}</p><div class="sign-line"></div><div class="sign-label">подпись / дата</div></div><div class="sign-col"><strong>КОМПАНИЯ:</strong><p>ИП BOTIROV SARDORBEK</p><div class="sign-line"></div><div class="sign-label">подпись / печать</div></div></div>`;
+  } else {
+    const land=g('z_land')||'___________';
+    const ten=g('z_ten')||'___________';
+    const amt=g('z_amt')||'___';
+    const addr=g('z_addr')||'___________';
+    const dt=fd(g('z_date'));
+    doc.innerHTML=`<h1>РАСПИСКА О ПОЛУЧЕНИИ ЗАЛОГА</h1><div class="date">г. Ташкент, ${dt}</div>
+<p style="margin:18px 0;font-size:14px;line-height:1.8">Я, <strong>${land}</strong>, получил(а) от <strong>${ten}</strong> денежную сумму <strong>${amt} USD</strong> в качестве залога за аренду: <strong>${addr}</strong>.</p>
+<h2>Условия возврата</h2>
+<p>— Залог возвращается при соблюдении условий договора.</p>
+<p>— При досрочном выезде без предупреждения (менее 30 дней) — не возвращается.</p>
+<p>— При нарушении условий Арендодателем — возвращается в двойном размере.</p>
+<div class="signs"><div class="sign-col"><strong>АРЕНДОДАТЕЛЬ (получил):</strong><p>${land}</p><div class="sign-line"></div><div class="sign-label">подпись / дата</div></div><div class="sign-col"><strong>АРЕНДАТОР (передал):</strong><p>${ten}</p><div class="sign-line"></div><div class="sign-label">подпись / дата</div></div></div>`;
+  }
+}
+function print_doc(){
+  const el=document.getElementById('doc');
+  if(el.querySelector('.empty')){alert('Заполните форму!');return;}
+  const w=window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Договор</title><style>body{font-family:'Times New Roman',serif;font-size:12px;line-height:1.6;color:#000;margin:18mm}h1{text-align:center;font-size:14px;margin-bottom:4px}.sub,.date{text-align:center;font-size:11px;color:#444;margin-bottom:3px}h2{font-size:12px;font-weight:bold;margin:14px 0 6px;text-transform:uppercase;border-bottom:1px solid #ccc;padding-bottom:3px}.parties{border-left:3px solid #c9a96e;padding:10px 12px;background:#fafaf8;margin-bottom:12px}.signs{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:28px;border-top:1px solid #ccc;padding-top:15px}.sign-line{border-bottom:1px solid #333;margin:20px 0 3px}.sign-label{font-size:9px;color:#888}p{margin-bottom:5px}@media print{body{margin:15mm}}</style></head><body>${el.innerHTML}</body></html>`);
+  w.document.close();
+  setTimeout(()=>{w.print();w.close();},400);
+}
+document.getElementById('dstart').value=new Date().toISOString().split('T')[0];
+document.getElementById('k_date').value=new Date().toISOString().split('T')[0];
+document.getElementById('z_date').value=new Date().toISOString().split('T')[0];
+</script>
+</body>
+</html>
